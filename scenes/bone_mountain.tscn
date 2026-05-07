@@ -1,0 +1,210 @@
+[gd_scene load_steps=2 format=3 uid="uid://cbonemntn001"]
+
+[ext_resource type="Script" uid="uid://bbonemountain01" path="res://scripts/managers/bone_mountain_manager.gd" id="1_bm"]
+
+[node name="BoneMountainBattle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bm")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.10, 0.06, 0.06, 1)
+
+[node name="DungeonProgress" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 8.0
+offset_bottom = 30.0
+text = "第1战/共3战"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.9, 0.7, 0.3, 1)
+
+[node name="EnemyPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.2
+offset_left = 10.0
+offset_top = 36.0
+offset_right = -10.0
+offset_bottom = 0.0
+
+[node name="EnemyNameLabel" type="Label" parent="EnemyPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 36.0
+text = "敌人名称"
+
+[node name="EnemyYuanBar" type="ProgressBar" parent="EnemyPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = 10.0
+offset_top = 42.0
+offset_right = -10.0
+offset_bottom = 62.0
+
+[node name="BattleLogPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.2
+anchor_right = 1.0
+anchor_bottom = 0.6
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -6.0
+
+[node name="BattleLog" type="RichTextLabel" parent="BattleLogPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+bbcode_enabled = true
+scroll_following = true
+
+[node name="PlayerGuPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.6
+anchor_right = 1.0
+anchor_bottom = 0.78
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 0.0
+
+[node name="GuBtn1" type="Button" parent="PlayerGuPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 100.0
+offset_bottom = 46.0
+text = "蛊1"
+
+[node name="GuBtn2" type="Button" parent="PlayerGuPanel"]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 10.0
+offset_right = 200.0
+offset_bottom = 46.0
+text = "蛊2"
+
+[node name="GuBtn3" type="Button" parent="PlayerGuPanel"]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 46.0
+text = "蛊3"
+
+[node name="GuBtn4" type="Button" parent="PlayerGuPanel"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 10.0
+offset_right = 400.0
+offset_bottom = 46.0
+text = "蛊4"
+
+[node name="GuBtn5" type="Button" parent="PlayerGuPanel"]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 10.0
+offset_right = 500.0
+offset_bottom = 46.0
+text = "蛊5"
+
+[node name="ActionPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.78
+anchor_right = 1.0
+anchor_bottom = 0.92
+offset_left = 10.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = 0.0
+
+[node name="AttackBtn" type="Button" parent="ActionPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 100.0
+offset_bottom = 46.0
+text = "攻击"
+
+[node name="GuSkillBtn" type="Button" parent="ActionPanel"]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 10.0
+offset_right = 200.0
+offset_bottom = 46.0
+text = "蛊技"
+
+[node name="DefendBtn" type="Button" parent="ActionPanel"]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 46.0
+text = "防御"
+
+[node name="SwitchGuBtn" type="Button" parent="ActionPanel"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 10.0
+offset_right = 400.0
+offset_bottom = 46.0
+text = "换蛊"
+
+[node name="ItemBtn" type="Button" parent="ActionPanel"]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 10.0
+offset_right = 500.0
+offset_bottom = 46.0
+text = "物品"
+
+[node name="EscapeBtn" type="Button" parent="ActionPanel"]
+layout_mode = 0
+offset_left = 510.0
+offset_top = 10.0
+offset_right = 600.0
+offset_bottom = 46.0
+text = "逃遁"
+
+[node name="PlayerStatusLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.92
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 4.0
+offset_right = -10.0
+offset_bottom = -6.0
+text = "寿元:80/80  真元:100/100"
+horizontal_alignment = 1

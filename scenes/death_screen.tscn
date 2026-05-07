@@ -1,0 +1,120 @@
+[gd_scene load_steps=2 format=3 uid="uid://cdeathscreen01"]
+
+[ext_resource type="Script" uid="uid://bdeathmgr01" path="res://scripts/managers/death_screen_manager.gd" id="1_death"]
+
+[node name="DeathScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_death")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.12, 0.02, 0.02, 1)
+
+[node name="DeathTitle" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 80.0
+offset_bottom = 120.0
+text = "寿元耗尽……"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.9, 0.2, 0.2, 1)
+
+[node name="DeathCause" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 130.0
+offset_right = -40.0
+offset_bottom = 170.0
+text = "你在修炼中耗尽最后一丝寿元。"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="CicadaPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -80.0
+offset_right = 180.0
+offset_bottom = 80.0
+visible = false
+
+[node name="CicadaIcon" type="ColorRect" parent="CicadaPanel"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -20.0
+offset_top = 10.0
+offset_right = 20.0
+offset_bottom = 40.0
+color = Color(0.3, 0.9, 0.5, 1)
+
+[node name="CicadaText" type="Label" parent="CicadaPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 46.0
+offset_right = -12.0
+offset_bottom = 66.0
+text = "春秋蝉发出微光，是否逆转时光？"
+horizontal_alignment = 1
+
+[node name="RebirthBtn" type="Button" parent="CicadaPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 72.0
+offset_right = -20.0
+offset_bottom = 98.0
+text = "献祭修为，回到过去"
+
+[node name="RebirthCost" type="Label" parent="CicadaPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 104.0
+offset_right = -12.0
+offset_bottom = 130.0
+text = "代价：当前境界归零，保留流派感悟"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.5, 0.3, 1)
+
+[node name="GameOverBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -80.0
+offset_top = 280.0
+offset_right = 80.0
+offset_bottom = 320.0
+text = "放弃（回到主菜单）"

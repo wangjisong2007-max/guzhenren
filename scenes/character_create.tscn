@@ -1,0 +1,204 @@
+[gd_scene load_steps=2 format=3 uid="uid://ccharcreate001"]
+
+[ext_resource type="Script" uid="uid://bukco3u82m3t2" path="res://scripts/managers/character_create_manager.gd" id="1_cc"]
+
+[node name="CharacterCreate" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cc")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.06, 0.08, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 30.0
+offset_bottom = 75.0
+text = "蛊真人：九转长生"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+
+[node name="SubtitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 75.0
+offset_bottom = 100.0
+text = "命运由你选择"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="RandomAllBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -150.0
+offset_top = 30.0
+offset_right = -20.0
+offset_bottom = 65.0
+text = "一切随缘（全随机）"
+
+[node name="CreationPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -220.0
+offset_right = 280.0
+offset_bottom = 260.0
+
+[node name="NameInput" type="LineEdit" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 15.0
+offset_right = 250.0
+offset_bottom = 50.0
+placeholder_text = "输入角色名（默认：方源）"
+text = "方源"
+
+[node name="AptitudeLabel" type="Label" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 62.0
+offset_right = 160.0
+offset_bottom = 88.0
+text = "资质：丙等"
+
+[node name="AptitudeRandomBtn" type="Button" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 60.0
+offset_right = 250.0
+offset_bottom = 90.0
+text = "随机"
+
+[node name="BackgroundLabel" type="Label" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 100.0
+offset_right = 200.0
+offset_bottom = 126.0
+text = "出身："
+
+[node name="BackgroundRandomBtn" type="Button" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 98.0
+offset_right = 250.0
+offset_bottom = 128.0
+text = "随机"
+
+[node name="AffinityLabel" type="Label" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 138.0
+offset_right = 200.0
+offset_bottom = 164.0
+text = "流派：无"
+
+[node name="AffinityRandomBtn" type="Button" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 136.0
+offset_right = 250.0
+offset_bottom = 166.0
+text = "随机"
+
+[node name="PreviewPanel" type="Panel" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 15.0
+offset_right = 540.0
+offset_bottom = 220.0
+
+[node name="PreviewTitle" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 258.0
+offset_bottom = 30.0
+text = "— 角色预览 —"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="PreviewName" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 36.0
+offset_right = 258.0
+offset_bottom = 58.0
+text = "方源"
+
+[node name="PreviewApt" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 62.0
+offset_right = 258.0
+offset_bottom = 84.0
+text = "资质：丙等"
+
+[node name="PreviewBg" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 88.0
+offset_right = 258.0
+offset_bottom = 110.0
+text = "出身：山寨子弟"
+
+[node name="PreviewAffinity" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 114.0
+offset_right = 258.0
+offset_bottom = 136.0
+text = "流派倾向：无"
+
+[node name="PreviewSpecBody" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 140.0
+offset_right = 258.0
+offset_bottom = 162.0
+text = "绝体：无"
+
+[node name="PreviewStartGu" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 166.0
+offset_right = 258.0
+offset_bottom = 188.0
+text = "初始蛊虫：月光蛊"
+
+[node name="PreviewAffinityDesc" type="Label" parent="CreationPanel/PreviewPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 192.0
+offset_right = 258.0
+offset_bottom = 212.0
+text = ""
+theme_override_colors/font_color = Color(0.3, 0.8, 1, 1)
+
+[node name="StartBtn" type="Button" parent="CreationPanel"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 242.0
+offset_right = 470.0
+offset_bottom = 287.0
+text = "踏入蛊世界"
+theme_override_font_sizes/font_size = 18

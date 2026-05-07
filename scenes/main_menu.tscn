@@ -1,0 +1,406 @@
+[gd_scene load_steps=2 format=3 uid="uid://cmainmenu001"]
+
+[ext_resource type="Script" uid="uid://bubwx8sqpebkx" path="res://scripts/managers/main_menu_manager.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.08, 0.12, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 30.0
+offset_bottom = 80.0
+text = "蛊真人：九转长生"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+
+[node name="RestartBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -100.0
+offset_top = 30.0
+offset_right = -15.0
+offset_bottom = 60.0
+text = "重开"
+
+[node name="PlayerInfoPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 100.0
+offset_right = -20.0
+offset_bottom = 250.0
+
+[node name="NameLabel" type="Label" parent="PlayerInfoPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 15.0
+offset_top = 12.0
+offset_right = -15.0
+offset_bottom = 42.0
+text = "方源"
+theme_override_font_sizes/font_size = 20
+
+[node name="RankLabel" type="Label" parent="PlayerInfoPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 15.0
+offset_top = 46.0
+offset_right = -15.0
+offset_bottom = 68.0
+text = "境界：一转 | 资质：丙等"
+
+[node name="YuanLabel" type="Label" parent="PlayerInfoPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 15.0
+offset_top = 72.0
+offset_right = -15.0
+offset_bottom = 94.0
+text = "真元：100/100"
+
+[node name="LifespanLabel" type="Label" parent="PlayerInfoPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 15.0
+offset_top = 98.0
+offset_right = -15.0
+offset_bottom = 120.0
+text = "寿元：80年 | 流派：无 | 绝体：无"
+
+[node name="ProgressPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 265.0
+offset_right = -40.0
+offset_bottom = 355.0
+
+[node name="BreakthroughBarLabel" type="Label" parent="ProgressPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 28.0
+text = "突破进度：0/100  成功率：0%  消耗：50元石"
+horizontal_alignment = 1
+
+[node name="BreakthroughBar" type="ProgressBar" parent="ProgressPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 32.0
+offset_right = -12.0
+offset_bottom = 52.0
+max_value = 100.0
+value = 0.0
+
+[node name="BreakthroughBtn" type="Button" parent="ProgressPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 58.0
+offset_right = -12.0
+offset_bottom = 84.0
+text = "突破境界"
+
+[node name="ActionList" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 370.0
+offset_right = -40.0
+offset_bottom = 560.0
+theme_override_constants/separation = 12
+
+[node name="CultivateBtn" type="Button" parent="ActionList"]
+layout_mode = 2
+text = "修炼"
+
+[node name="ExploreBtn" type="Button" parent="ActionList"]
+layout_mode = 2
+text = "外出探索"
+
+[node name="GuManageBtn" type="Button" parent="ActionList"]
+layout_mode = 2
+text = "蛊虫管理"
+
+[node name="AlchemyBtn" type="Button" parent="ActionList"]
+layout_mode = 2
+text = "炼药房"
+
+[node name="RestBtn" type="Button" parent="ActionList"]
+layout_mode = 2
+text = "休整"
+
+[node name="RensuZhuanBtn" type="Button" parent="ActionList"]
+layout_mode = 2
+text = "人祖传残页"
+
+[node name="SaveLoadBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 570.0
+offset_right = -40.0
+offset_bottom = 598.0
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SaveBtn" type="Button" parent="SaveLoadBar"]
+layout_mode = 2
+text = "保存游戏"
+
+[node name="LoadBtn" type="Button" parent="SaveLoadBar"]
+layout_mode = 2
+text = "读取存档"
+
+[node name="WorldEventLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 605.0
+offset_right = -40.0
+offset_bottom = 628.0
+text = ""
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
+
+[node name="SaveLoadPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 638.0
+offset_right = -40.0
+offset_bottom = 760.0
+visible = false
+
+[node name="SaveLoadTitle" type="Label" parent="SaveLoadPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = -12.0
+offset_bottom = 24.0
+text = "存档管理"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+
+[node name="SlotContainer" type="VBoxContainer" parent="SaveLoadPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 30.0
+offset_right = -12.0
+offset_bottom = 100.0
+theme_override_constants/separation = 4
+
+[node name="Slot1" type="HBoxContainer" parent="SaveLoadPanel/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Slot1Label" type="Label" parent="SaveLoadPanel/SlotContainer/Slot1"]
+layout_mode = 2
+text = "存档1：空"
+size_flags_horizontal = 3
+
+[node name="Slot1SaveBtn" type="Button" parent="SaveLoadPanel/SlotContainer/Slot1"]
+layout_mode = 2
+text = "保存"
+
+[node name="Slot1LoadBtn" type="Button" parent="SaveLoadPanel/SlotContainer/Slot1"]
+layout_mode = 2
+text = "读取"
+
+[node name="Slot2" type="HBoxContainer" parent="SaveLoadPanel/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Slot2Label" type="Label" parent="SaveLoadPanel/SlotContainer/Slot2"]
+layout_mode = 2
+text = "存档2：空"
+size_flags_horizontal = 3
+
+[node name="Slot2SaveBtn" type="Button" parent="SaveLoadPanel/SlotContainer/Slot2"]
+layout_mode = 2
+text = "保存"
+
+[node name="Slot2LoadBtn" type="Button" parent="SaveLoadPanel/SlotContainer/Slot2"]
+layout_mode = 2
+text = "读取"
+
+[node name="Slot3" type="HBoxContainer" parent="SaveLoadPanel/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Slot3Label" type="Label" parent="SaveLoadPanel/SlotContainer/Slot3"]
+layout_mode = 2
+text = "存档3：空"
+size_flags_horizontal = 3
+
+[node name="Slot3SaveBtn" type="Button" parent="SaveLoadPanel/SlotContainer/Slot3"]
+layout_mode = 2
+text = "保存"
+
+[node name="Slot3LoadBtn" type="Button" parent="SaveLoadPanel/SlotContainer/Slot3"]
+layout_mode = 2
+text = "读取"
+
+[node name="CloseSaveBtn" type="Button" parent="SaveLoadPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 40.0
+offset_top = 106.0
+offset_right = -40.0
+offset_bottom = 130.0
+text = "关闭"
+
+[node name="RensuZhuanPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 100.0
+offset_right = -20.0
+offset_bottom = 450.0
+visible = false
+
+[node name="RZTitle" type="Label" parent="RensuZhuanPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 32.0
+text = "— 人祖传残页 —"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="RZProgressLabel" type="Label" parent="RensuZhuanPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 36.0
+offset_right = -12.0
+offset_bottom = 56.0
+text = "收集进度：0/9"
+horizontal_alignment = 1
+
+[node name="RZBonusLabel" type="Label" parent="RensuZhuanPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 58.0
+offset_right = -12.0
+offset_bottom = 78.0
+text = ""
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.7, 0.3, 1)
+
+[node name="RZPageList" type="VBoxContainer" parent="RensuZhuanPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 84.0
+offset_right = -12.0
+offset_bottom = 340.0
+theme_override_constants/separation = 2
+
+[node name="CloseRZBtn" type="Button" parent="RensuZhuanPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 80.0
+offset_top = 348.0
+offset_right = -80.0
+offset_bottom = 378.0
+text = "关闭"
+
+[node name="LogLabel" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -130.0
+offset_right = -20.0
+offset_bottom = -10.0
+bbcode_enabled = true
+scroll_following = true

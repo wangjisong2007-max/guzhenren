@@ -1,0 +1,8 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# LLM models and binaries
+llama/models/
+llama/*.dll
+llama/*.exe

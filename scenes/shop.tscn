@@ -1,0 +1,186 @@
+[gd_scene load_steps=2 format=3 uid="uid://cshop0001"]
+
+[ext_resource type="Script" uid="uid://by5tqerry4xpu" path="res://scripts/managers/shop_manager.gd" id="1_shop"]
+
+[node name="ShopPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_shop")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.10, 0.08, 0.06, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 15.0
+offset_bottom = 50.0
+text = "商队营地"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+
+[node name="YuanStoneLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -120.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = 40.0
+text = "元石：0"
+horizontal_alignment = 2
+
+[node name="SellListLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 55.0
+offset_right = -20.0
+offset_bottom = 75.0
+text = "购买蛊虫与物品："
+
+[node name="ShopItemContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 15.0
+offset_top = 80.0
+offset_right = -15.0
+offset_bottom = 220.0
+theme_override_constants/separation = 2
+
+[node name="GambleBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 30.0
+offset_top = 228.0
+offset_right = -30.0
+offset_bottom = 256.0
+text = "赌石（元石切片）"
+self_modulate = Color(1, 0.7, 0.3, 1)
+
+[node name="GamblePanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 262.0
+offset_right = -20.0
+offset_bottom = 360.0
+visible = false
+
+[node name="GambleTitle" type="Label" parent="GamblePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = 22.0
+text = "— 赌石摊位 —"
+horizontal_alignment = 1
+
+[node name="GambleList" type="VBoxContainer" parent="GamblePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 26.0
+offset_right = -8.0
+offset_bottom = 76.0
+theme_override_constants/separation = 4
+
+[node name="CloseGambleBtn" type="Button" parent="GamblePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 40.0
+offset_top = 82.0
+offset_right = -40.0
+offset_bottom = 106.0
+text = "关闭"
+
+[node name="Separator" type="HSeparator" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 370.0
+offset_right = -20.0
+offset_bottom = 374.0
+
+[node name="BuybackLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 380.0
+offset_right = -20.0
+offset_bottom = 400.0
+text = "出售您的物品："
+
+[node name="InventoryContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 404.0
+offset_right = -20.0
+offset_bottom = 460.0
+theme_override_constants/separation = 4
+
+[node name="TransactionLog" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -110.0
+offset_right = -15.0
+offset_bottom = -50.0
+bbcode_enabled = true
+scroll_following = true
+
+[node name="LeaveBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -44.0
+offset_right = -15.0
+offset_bottom = -10.0
+text = "离开商队"

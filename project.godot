@@ -1,0 +1,35 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="GuZhenRen"
+run/main_scene="res://scenes/character_create.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Global="*res://scripts/global.gd"
+AICache="*res://scripts/ai/ai_cache.gd"
+AIAudit="*res://scripts/ai/audit.gd"
+AIMemory="*res://scripts/ai/memory.gd"
+AIService="*res://scripts/ai/ai_service_manager.gd"
+LLMClient="*res://scripts/ai/llm_client.gd"
+SceneManager="*res://scripts/managers/scene_manager.gd"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"

@@ -1,0 +1,202 @@
+[gd_scene load_steps=2 format=3 uid="uid://cexplore001"]
+
+[ext_resource type="Script" uid="uid://cjfuajammyuh1" path="res://scripts/managers/explore_manager.gd" id="1_explore"]
+
+[node name="ExploreMap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_explore")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.08, 0.10, 1)
+
+[node name="RegionLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 15.0
+offset_bottom = 50.0
+text = "南疆 · 青茅山一带"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+
+[node name="RegionTabs" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 55.0
+offset_right = -40.0
+offset_bottom = 85.0
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="SouthTab" type="Button" parent="RegionTabs"]
+layout_mode = 2
+text = "南疆"
+self_modulate = Color(0.2, 0.8, 0.2, 1)
+
+[node name="NorthTab" type="Button" parent="RegionTabs"]
+layout_mode = 2
+text = "北原（未解锁）"
+disabled = true
+self_modulate = Color(0.5, 0.5, 0.5, 1)
+
+[node name="MapContainer" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -170.0
+offset_right = 280.0
+offset_bottom = 170.0
+
+[node name="Node_BoneMountain" type="Button" parent="MapContainer"]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 30.0
+offset_right = 325.0
+offset_bottom = 70.0
+text = "白骨山"
+self_modulate = Color(0.7, 0.15, 0.15, 1)
+
+[node name="Node_Qingmao" type="Button" parent="MapContainer"]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 140.0
+offset_right = 330.0
+offset_bottom = 180.0
+text = "青茅山"
+self_modulate = Color(0.3, 0.5, 1, 1)
+
+[node name="Node_WolfDen" type="Button" parent="MapContainer"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 140.0
+offset_bottom = 70.0
+text = "野狼巢穴"
+self_modulate = Color(1, 0.2, 0.2, 1)
+
+[node name="Node_ShanZhai" type="Button" parent="MapContainer"]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 30.0
+offset_right = 520.0
+offset_bottom = 70.0
+text = "古月山寨"
+self_modulate = Color(0.2, 0.8, 0.2, 1)
+
+[node name="Node_Caravan" type="Button" parent="MapContainer"]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 270.0
+offset_right = 520.0
+offset_bottom = 310.0
+text = "商队营地"
+self_modulate = Color(0.9, 0.9, 0.2, 1)
+
+[node name="Node_MysticValley" type="Button" parent="MapContainer"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 270.0
+offset_right = 140.0
+offset_bottom = 310.0
+text = "迷雾山谷"
+self_modulate = Color(0.7, 0.3, 0.9, 1)
+
+[node name="PlayerStatusBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -130.0
+offset_right = -15.0
+offset_bottom = -105.0
+theme_override_constants/separation = 30
+
+[node name="YuanLabel" type="Label" parent="PlayerStatusBar"]
+layout_mode = 2
+text = "真元：100/100"
+
+[node name="LifespanLabel" type="Label" parent="PlayerStatusBar"]
+layout_mode = 2
+text = "寿元：80年"
+
+[node name="StepLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -100.0
+offset_right = -15.0
+offset_bottom = -80.0
+text = "剩余步数：10/10"
+horizontal_alignment = 1
+
+[node name="EventLog" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -75.0
+offset_right = -15.0
+offset_bottom = -48.0
+bbcode_enabled = true
+scroll_following = true
+
+[node name="EventChoiceContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -42.0
+offset_right = -15.0
+offset_bottom = -8.0
+visible = false
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ChoiceBtn1" type="Button" parent="EventChoiceContainer"]
+layout_mode = 2
+text = "选项1"
+
+[node name="ChoiceBtn2" type="Button" parent="EventChoiceContainer"]
+layout_mode = 2
+text = "选项2"
+
+[node name="ChoiceBtn3" type="Button" parent="EventChoiceContainer"]
+layout_mode = 2
+text = "选项3"
+
+[node name="BackBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -80.0
+offset_top = 15.0
+offset_right = -10.0
+offset_bottom = 50.0
+text = "返回"

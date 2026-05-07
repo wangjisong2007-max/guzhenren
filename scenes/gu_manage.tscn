@@ -1,0 +1,492 @@
+[gd_scene load_steps=2 format=3 uid="uid://cgumanage001"]
+
+[ext_resource type="Script" uid="uid://bgumanager01" path="res://scripts/managers/gu_manage_manager.gd" id="1_gum"]
+
+[node name="GuManagePanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gum")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.08, 0.12, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_top = 10.0
+offset_bottom = 36.0
+text = "蛊虫管理"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+
+[node name="LeftPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 42.0
+offset_right = 308.0
+offset_bottom = 290.0
+
+[node name="OwnedLabel" type="Label" parent="LeftPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = 24.0
+text = "拥有的蛊虫"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+
+[node name="OwnedGuList" type="VBoxContainer" parent="LeftPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 28.0
+offset_right = -4.0
+offset_bottom = -4.0
+theme_override_constants/separation = 4
+
+[node name="RightPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 316.0
+offset_top = 42.0
+offset_right = 616.0
+offset_bottom = 290.0
+
+[node name="EquipLabel" type="Label" parent="RightPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = 24.0
+text = "战斗配置（最多5只）"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+
+[node name="Slot1" type="Panel" parent="RightPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = -8.0
+offset_bottom = 64.0
+
+[node name="GuNameLabel" type="Label" parent="RightPanel/Slot1"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 180.0
+offset_bottom = 28.0
+text = "— 空 —"
+
+[node name="RemoveBtn" type="Button" parent="RightPanel/Slot1"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 188.0
+offset_top = 6.0
+offset_right = 268.0
+offset_bottom = 30.0
+text = "卸下"
+visible = false
+
+[node name="Slot2" type="Panel" parent="RightPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 68.0
+offset_right = -8.0
+offset_bottom = 104.0
+
+[node name="GuNameLabel" type="Label" parent="RightPanel/Slot2"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 180.0
+offset_bottom = 28.0
+text = "— 空 —"
+
+[node name="RemoveBtn" type="Button" parent="RightPanel/Slot2"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 188.0
+offset_top = 6.0
+offset_right = 268.0
+offset_bottom = 30.0
+text = "卸下"
+visible = false
+
+[node name="Slot3" type="Panel" parent="RightPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 108.0
+offset_right = -8.0
+offset_bottom = 144.0
+
+[node name="GuNameLabel" type="Label" parent="RightPanel/Slot3"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 180.0
+offset_bottom = 28.0
+text = "— 空 —"
+
+[node name="RemoveBtn" type="Button" parent="RightPanel/Slot3"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 188.0
+offset_top = 6.0
+offset_right = 268.0
+offset_bottom = 30.0
+text = "卸下"
+visible = false
+
+[node name="Slot4" type="Panel" parent="RightPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 148.0
+offset_right = -8.0
+offset_bottom = 184.0
+
+[node name="GuNameLabel" type="Label" parent="RightPanel/Slot4"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 180.0
+offset_bottom = 28.0
+text = "— 空 —"
+
+[node name="RemoveBtn" type="Button" parent="RightPanel/Slot4"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 188.0
+offset_top = 6.0
+offset_right = 268.0
+offset_bottom = 30.0
+text = "卸下"
+visible = false
+
+[node name="Slot5" type="Panel" parent="RightPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 188.0
+offset_right = -8.0
+offset_bottom = 224.0
+
+[node name="GuNameLabel" type="Label" parent="RightPanel/Slot5"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 180.0
+offset_bottom = 28.0
+text = "— 空 —"
+
+[node name="RemoveBtn" type="Button" parent="RightPanel/Slot5"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 188.0
+offset_top = 6.0
+offset_right = 268.0
+offset_bottom = 30.0
+text = "卸下"
+visible = false
+
+[node name="CautionLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 296.0
+offset_right = -12.0
+offset_bottom = 314.0
+text = ""
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+
+[node name="DestinyPanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 320.0
+offset_right = -8.0
+offset_bottom = 370.0
+
+[node name="DestinyLabel" type="Label" parent="DestinyPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 280.0
+offset_bottom = 26.0
+text = "本命蛊：未觉醒"
+
+[node name="DestinyBtn" type="Button" parent="DestinyPanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 290.0
+offset_top = 4.0
+offset_right = 400.0
+offset_bottom = 28.0
+text = "觉醒本命蛊"
+
+[node name="FoodInventoryLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 376.0
+offset_right = -12.0
+offset_bottom = 396.0
+text = "食料库存："
+theme_override_font_sizes/font_size = 13
+
+[node name="FoodContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 396.0
+offset_right = -12.0
+offset_bottom = 420.0
+
+[node name="CombinePanel" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 428.0
+offset_right = -8.0
+offset_bottom = 530.0
+
+[node name="CombineTitle" type="Label" parent="CombinePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = 24.0
+text = "— 合炼蛊虫 —"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+
+[node name="CombineCost" type="Label" parent="CombinePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 28.0
+offset_right = -8.0
+offset_bottom = 46.0
+text = "花费：30元石"
+horizontal_alignment = 1
+
+[node name="CombineBtn" type="Button" parent="CombinePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 50.0
+offset_right = -12.0
+offset_bottom = 74.0
+text = "合炼"
+
+[node name="CombineResult" type="Label" parent="CombinePanel"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 78.0
+offset_right = -8.0
+offset_bottom = 96.0
+text = ""
+horizontal_alignment = 1
+
+[node name="BattleItemConfig" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 538.0
+offset_right = -8.0
+offset_bottom = 620.0
+
+[node name="ItemConfigTitle" type="Label" parent="BattleItemConfig"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = 22.0
+text = "— 战斗物品快捷栏配置 —"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+
+[node name="ItemContainer" type="HBoxContainer" parent="BattleItemConfig"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 26.0
+offset_right = -8.0
+offset_bottom = 56.0
+theme_override_constants/separation = 8
+
+[node name="QuickSlotsPanel" type="HBoxContainer" parent="BattleItemConfig"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 60.0
+offset_right = -8.0
+offset_bottom = 76.0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="QSlot1" type="Button" parent="BattleItemConfig/QuickSlotsPanel"]
+layout_mode = 2
+text = "快捷栏1（空）"
+
+[node name="QSlot2" type="Button" parent="BattleItemConfig/QuickSlotsPanel"]
+layout_mode = 2
+text = "快捷栏2（空）"
+
+[node name="QSlot3" type="Button" parent="BattleItemConfig/QuickSlotsPanel"]
+layout_mode = 2
+text = "快捷栏3（空）"
+
+[node name="ItemConfigLog" type="Label" parent="BattleItemConfig"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 8.0
+offset_top = 80.0
+offset_right = -8.0
+offset_bottom = 98.0
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 11
+
+[node name="BackBtn" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 40.0
+offset_top = 630.0
+offset_right = -40.0
+offset_bottom = 662.0
+text = "返回洞府"
