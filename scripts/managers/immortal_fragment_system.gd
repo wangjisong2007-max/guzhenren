@@ -121,20 +121,6 @@ func get_random_missing_fragment() -> String:
 		return ""
 	return available[randi() % available.size()]
 
-func Global.has_material(mat_name: String, amount: int) -> bool:
-	if mat_name == "元石":
-		return Global.yuan_stone >= amount
-	var count = 0
-	for item in Global.inventory:
-		if item.item_name == mat_name:
-			count += item.quantity
-	return count >= amount
-
-func Global.remove_item(mat_name: String, amount: int):
-	if mat_name == "元石":
-		Global.yuan_stone = max(0, Global.yuan_stone - amount)
-	else:
-		Global.remove_item(mat_name, amount)
 
 func get_summary() -> String:
 	var text = "仙蛊残方收集：\n"

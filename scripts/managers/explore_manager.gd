@@ -48,9 +48,9 @@ const OPTION_HINTS = {
 	"罕见灵药生长": ["（小心采摘）", "（寻找守护兽）", "（放弃）"],
 	"妖兽踪迹": ["（追踪妖兽）", "（设陷阱）", "（避开）"],
 }
-	var dialogue_round: int = 0
-	var thinking_label: Label
-	var _dialogue_streaming: bool = false
+var dialogue_round: int = 0
+var thinking_label: Label
+var _dialogue_streaming: bool = false
 var _pending_encounter_type: String = ""
 var _typewriter_tween: Tween
 var _typewriter_target: String = ""
@@ -121,15 +121,15 @@ func _ready():
 		_add_log("踏入南疆大地，前方路途凶险。")
 		_check_main_story()
 
-	$RegionTabs$RegionTabs/SouthTab.pressed.connect(func(): _on_region_changed("南疆"))
-	$RegionTabs$RegionTabs/NorthTab.pressed.connect(func(): _on_region_changed("北原"))
-	$RegionTabs$RegionTabs/WestTab.pressed.connect(func(): _on_region_changed("西漠"))
+	$RegionTabs/SouthTab.pressed.connect(func(): _on_region_changed("南疆"))
+	$RegionTabs/NorthTab.pressed.connect(func(): _on_region_changed("北原"))
+	$RegionTabs/WestTab.pressed.connect(func(): _on_region_changed("西漠"))
 	if $RegionTabs.has_node("CentralTab"):
-		$RegionTabs$RegionTabs/CentralTab.pressed.connect(func(): _on_region_changed("中洲"))
+		$RegionTabs/CentralTab.pressed.connect(func(): _on_region_changed("中洲"))
 	else:
 		_create_region_tab("CentralTab", "中洲")
 	if $RegionTabs.has_node("EastTab"):
-		$RegionTabs$RegionTabs/EastTab.pressed.connect(func(): _on_region_changed("东海"))
+		$RegionTabs/EastTab.pressed.connect(func(): _on_region_changed("东海"))
 	else:
 		_create_region_tab("EastTab", "东海")
 
@@ -141,17 +141,17 @@ func _ready():
 	_refresh_region_ui()
 	_refresh_ui()
 
-	func _process(_delta: float):
-		if thinking_label and LLMClient.is_busy:
-			var elapsed = LLMClient.get_response_elapsed()
-			if elapsed > 3.0:
-				thinking_label.text = "对方正在斟酌措辞..."
-			elif elapsed > 1.0:
-				thinking_label.text = "思考中..."
-			else:
-				thinking_label.text = ""
-		elif thinking_label and not LLMClient.is_busy:
+func _process(_delta: float):
+	if thinking_label and LLMClient.is_busy:
+		var elapsed = LLMClient.get_response_elapsed()
+		if elapsed > 3.0:
+			thinking_label.text = "对方正在斟酌措辞..."
+		elif elapsed > 1.0:
+			thinking_label.text = "思考中..."
+		else:
 			thinking_label.text = ""
+	elif thinking_label and not LLMClient.is_busy:
+		thinking_label.text = ""
 
 func _load_region_nodes(region: String):
 	_clear_map_nodes()
@@ -169,51 +169,51 @@ func _load_region_nodes(region: String):
 		if node_name == "山寨地下" and not Global.main_story_flags.get("iron_blood_arrived", false):
 			continue
 		_create_map_button(node_name, nodes[node_name], positions.get(node_name, []))
-	func _get_node_positions(region: String) -> Dictionary:
-		if region == "南疆":
-			return {
-				"青茅山": [230, 140, 330, 180],
-				"野狼巢穴": [40, 30, 140, 70],
-				"古月山寨": [420, 30, 520, 70],
-				"商队营地": [420, 270, 520, 310],
-				"迷雾山谷": [40, 270, 140, 310],
-				"白骨山入口": [195, 30, 325, 70],
-				"山寨地下": [395, 220, 525, 260],
-			}
-		elif region == "北原":
-			return {
-				"王庭福地入口": [180, 20, 340, 60],
-				"落魄谷外围": [40, 100, 140, 140],
-				"北原商队": [420, 100, 520, 140],
-				"雪狼原": [40, 20, 140, 60],
-				"太丘边缘": [420, 20, 520, 60],
-				"返回南疆": [40, 270, 140, 310],
-			}
-		elif region == "西漠":
-			return {
-				"沙井绿洲": [420, 20, 520, 60],
-				"千愿树": [180, 20, 340, 60],
-				"青鬼沙漠边缘": [40, 20, 140, 60],
-				"西漠商路": [40, 150, 140, 190],
-				"黑风暴遗迹": [420, 150, 520, 190],
-				"返回北原": [40, 270, 140, 310],
-			}
-		elif region == "中洲":
-			return {
-				"悬枫崖": [230, 140, 330, 180],
-				"十大古派集市": [420, 20, 520, 60],
-				"古修洞府遗迹": [180, 20, 340, 60],
-				"中洲商路": [40, 150, 140, 190],
-				"镇守关卡": [40, 20, 140, 60],
-			}
-		else:
-			return {
-				"气泡海": [40, 20, 140, 60],
-				"海市福地": [420, 20, 520, 60],
-				"珊瑚窟": [180, 20, 340, 60],
-				"气海": [420, 150, 520, 190],
-				"碎岛暗礁": [40, 150, 140, 190],
-			}
+func _get_node_positions(region: String) -> Dictionary:
+	if region == "南疆":
+		return {
+			"青茅山": [230, 140, 330, 180],
+			"野狼巢穴": [40, 30, 140, 70],
+			"古月山寨": [420, 30, 520, 70],
+			"商队营地": [420, 270, 520, 310],
+			"迷雾山谷": [40, 270, 140, 310],
+			"白骨山入口": [195, 30, 325, 70],
+			"山寨地下": [395, 220, 525, 260],
+		}
+	elif region == "北原":
+		return {
+			"王庭福地入口": [180, 20, 340, 60],
+			"落魄谷外围": [40, 100, 140, 140],
+			"北原商队": [420, 100, 520, 140],
+			"雪狼原": [40, 20, 140, 60],
+			"太丘边缘": [420, 20, 520, 60],
+			"返回南疆": [40, 270, 140, 310],
+		}
+	elif region == "西漠":
+		return {
+			"沙井绿洲": [420, 20, 520, 60],
+			"千愿树": [180, 20, 340, 60],
+			"青鬼沙漠边缘": [40, 20, 140, 60],
+			"西漠商路": [40, 150, 140, 190],
+			"黑风暴遗迹": [420, 150, 520, 190],
+			"返回北原": [40, 270, 140, 310],
+		}
+	elif region == "中洲":
+		return {
+			"悬枫崖": [230, 140, 330, 180],
+			"十大古派集市": [420, 20, 520, 60],
+			"古修洞府遗迹": [180, 20, 340, 60],
+			"中洲商路": [40, 150, 140, 190],
+			"镇守关卡": [40, 20, 140, 60],
+		}
+	else:
+		return {
+			"气泡海": [40, 20, 140, 60],
+			"海市福地": [420, 20, 520, 60],
+			"珊瑚窟": [180, 20, 340, 60],
+			"气海": [420, 150, 520, 190],
+			"碎岛暗礁": [40, 150, 140, 190],
+		}
 
 
 func _clear_map_nodes():
@@ -376,14 +376,6 @@ func _refresh_region_ui():
 		$RegionTabs/NorthTab.disabled = true
 		$RegionTabs/NorthTab.self_modulate = Color(0.5, 0.5, 0.5, 1)
 	if "西漠" in Global.unlocked_regions:
-		$RegionTabs/WestTab.text = "西漠"
-		$RegionTabs/WestTab.disabled = false
-		$RegionTabs/WestTab.self_modulate = Color(1, 0.8, 0.2, 1) if Global.current_region == "西漠" else Color(0.7, 0.7, 0.7, 1)
-	else:
-		$RegionTabs/WestTab.text = "西漠（未解锁）"
-		$RegionTabs/WestTab.disabled = true
-		$RegionTabs/WestTab.self_modulate = Color(0.5, 0.5, 0.5, 1)
-		if "西漠" in Global.unlocked_regions:
 		$RegionTabs/WestTab.text = "西漠"
 		$RegionTabs/WestTab.disabled = false
 		$RegionTabs/WestTab.self_modulate = Color(1, 0.8, 0.2, 1) if Global.current_region == "西漠" else Color(0.7, 0.7, 0.7, 1)
@@ -606,11 +598,11 @@ func _travel_to(location_name: String, location_type: String):
 			if Global.faction_reputation.get("沙民", 0) >= 30:
 				_add_log("沙民认出了你这位朋友，额外赠送了一份沙晶。")
 				var sand_crystal_item = ItemData.new()
-					sand_crystal_item.item_name = "沙晶"
-					sand_crystal_item.item_type = "material"
-					sand_crystal_item.quantity = 1
-					sand_crystal_item.description = "西漠沙井绿洲的特产晶石"
-					Global.add_item(sand_crystal_item)
+				sand_crystal_item.item_name = "沙晶"
+				sand_crystal_item.item_type = "material"
+				sand_crystal_item.quantity = 1
+				sand_crystal_item.description = "西漠沙井绿洲的特产晶石"
+				Global.add_item(sand_crystal_item)
 				_add_log("获得沙晶 x1。")
 		"battle_west":
 			_add_log("青鬼沙漠的边缘地带——沙虫的巢穴散落在起伏的沙丘之间……")
@@ -1258,32 +1250,32 @@ func _get_random_rensu_page() -> String:
 		return ""
 	return available[randi() % available.size()]
 
-	func _try_ai_encounter():
-		var enc_type = ENCOUNTER_TYPES[randi() % ENCOUNTER_TYPES.size()]
-		_pending_encounter_type = enc_type
-		var affinity_text = ""
-		if player.affinity != "" and Global.ai_affinity_inject:
-			affinity_text = "（玩家主修" + player.affinity + "道，奇遇可略微偏向此流派）"
-		var enc_prompt = """你是蛊世界的叙事者。生成一个简短随机奇遇。
-		类型必须是：%s
-		规则：
-		- 必须符合《蛊真人》世界观，不出现现代科技。
-		- 场景在南疆/北原的山林或草原。
-		- 3句话以内，包含场景描述。
-		- 给出2~3个选项，用[A] [B] [C]开头。
-		- 选项应覆盖风险/收益的权衡。
-		- 整个回复不超过80字。
-		%s
-		玩家当前：%d转蛊师，%s流派，声望%d。
-		区域：%s。""" % [
-			enc_type,
-			affinity_text,
-			player.rank,
-			player.affinity if player.affinity != "" else "无",
-			Global.get_average_reputation(),
-			Global.current_region
-		]
-		LLMClient.chat(enc_prompt, "生成一个" + enc_type + "的奇遇场景", _on_ai_encounter_received, "ai_encounter")
+func _try_ai_encounter():
+	var enc_type = ENCOUNTER_TYPES[randi() % ENCOUNTER_TYPES.size()]
+	_pending_encounter_type = enc_type
+	var affinity_text = ""
+	if player.affinity != "" and Global.ai_affinity_inject:
+		affinity_text = "（玩家主修" + player.affinity + "道，奇遇可略微偏向此流派）"
+	var enc_prompt = """你是蛊世界的叙事者。生成一个简短随机奇遇。
+	类型必须是：%s
+	规则：
+	- 必须符合《蛊真人》世界观，不出现现代科技。
+	- 场景在南疆/北原的山林或草原。
+	- 3句话以内，包含场景描述。
+	- 给出2~3个选项，用[A] [B] [C]开头。
+	- 选项应覆盖风险/收益的权衡。
+	- 整个回复不超过80字。
+	%s
+	玩家当前：%d转蛊师，%s流派，声望%d。
+	区域：%s。""" % [
+		enc_type,
+		affinity_text,
+		player.rank,
+		player.affinity if player.affinity != "" else "无",
+		Global.get_average_reputation(),
+		Global.current_region
+	]
+	LLMClient.chat(enc_prompt, "生成一个" + enc_type + "的奇遇场景", _on_ai_encounter_received, "ai_encounter")
 func _on_ai_encounter_received(text: String, success: bool, _ctx: String):
 	if not success or text.strip_edges() == "":
 		return
@@ -1465,7 +1457,7 @@ func _on_choice_selected(index: int):
 			SceneManager.switch_to(SceneManager.SCENE_BATTLE, {"player_data": player})
 			return
 		"skip", "pass":
-			pass
+			return
 		"pay":
 			var cost = choice.get("gain_yuan", 0)
 			if cost < 0:
@@ -1980,104 +1972,104 @@ func _start_ai_dialogue(npc_id: String):
 
 	dialogue_input.text = ""
 	dialogue_input.grab_focus()
-	func _on_dialogue_send():
-		if not dialogue_active:
-			return
-		var text = dialogue_input.text.strip_edges()
-		if text == "":
-			return
+func _on_dialogue_send():
+	if not dialogue_active:
+		return
+	var text = dialogue_input.text.strip_edges()
+	if text == "":
+		return
 
-		# Input sanitization
-		var filter_result = ContentFilter.sanitize_input(text)
-		if filter_result["blocked"]:
-			_add_dialogue_entry("系统", "（不合适的话语——在蛊世界中，这些话没有意义。）")
-			dialogue_input.text = ""
-			return
-		text = filter_result["text"]
-
-		dialogue_round += 1
-		if dialogue_round >= 8:
-			_add_dialogue_entry("系统", "【%s似乎已经说了很久，该告别了。】" % _npc_display_name())
-			await get_tree().create_timer(1.5).timeout
-			_close_dialogue()
-			return
-
-		_add_dialogue_entry("你", text)
+	# Input sanitization
+	var filter_result = ContentFilter.sanitize_input(text)
+	if filter_result["blocked"]:
+		_add_dialogue_entry("系统", "（不合适的话语——在蛊世界中，这些话没有意义。）")
 		dialogue_input.text = ""
-		dialogue_history.append({"role": "user", "content": text})
+		return
+	text = filter_result["text"]
 
-		var intent = IntentParser.extract_intent(text)
-		if intent != "conversation":
-			_handle_dialogue_intent(intent)
-			return
+	dialogue_round += 1
+	if dialogue_round >= 8:
+		_add_dialogue_entry("系统", "【%s似乎已经说了很久，该告别了。】" % _npc_display_name())
+		await get_tree().create_timer(1.5).timeout
+		_close_dialogue()
+		return
 
-		var prompt = _build_system_prompt(dialogue_npc_id)
-		var context = ""
-		for entry in dialogue_history:
+	_add_dialogue_entry("你", text)
+	dialogue_input.text = ""
+	dialogue_history.append({"role": "user", "content": text})
+
+	var intent = IntentParser.extract_intent(text)
+	if intent != "conversation":
+		_handle_dialogue_intent(intent)
+		return
+
+	var prompt = _build_system_prompt(dialogue_npc_id)
+	var context = ""
+	for entry in dialogue_history:
 			context += entry["role"] + "：" + entry["content"] + "
 "
 
-		LLMClient.chat(prompt, context + "
-请自然地回复上面的话。", _on_dialogue_ai_response.bind("reply"), "npc_" + dialogue_npc_id)
-	func _on_dialogue_reply(index: int):
-		if not dialogue_active:
-			return
-		var text = dialogue_reply_btns[index].text
-		if text == "" or text == "……":
-			return
+			LLMClient.chat(prompt, context + "
+请自然地回复上面的话。", _on_dialogue_ai_response.bind("reply"), "npc_" + dialogue_npc_id)"
+func _on_dialogue_reply(index: int):
+	if not dialogue_active:
+		return
+	var text = dialogue_reply_btns[index].text
+	if text == "" or text == "……":
+		return
 
-		# Handle special quick-reply actions
-		if text == "赠送礼物" or text.begins_with("赠送礼物"):
-			_try_give_gift()
-			return
-		if text == "攻击":
-			_add_dialogue_entry("系统", "【战斗开始！】")
-			_close_dialogue()
-			Global.current_enemy = _get_random_enemy()
-			Global.player_data = player
-			Global.explore_steps = current_steps
-			SceneManager.switch_to(SceneManager.SCENE_BATTLE, {"player_data": player})
-			return
-		if text == "逃遁" or text == "离开":
-			_add_dialogue_entry("系统", "你转身离开。")
-			_close_dialogue()
-			return
-		if text == "购买" or text == "出售" or text == "赌石":
-			_add_dialogue_entry("系统", "【进入交易……】")
-			_close_dialogue()
-			Global.player_data = player
-			Global.explore_steps = current_steps
-			SceneManager.switch_to(SceneManager.SCENE_SHOP, {"player_data": player})
-			return
-		if text == "切磋":
-			_add_dialogue_entry("系统", "【你们切磋了一番，点到为止。】")
-			dialogue_history.append({"role": "system", "content": "你们切磋了一番，点到为止。对方对你多了几分敬意。"})
-			if Global.companion_affection.has(dialogue_npc_id):
-				Global.companion_affection[dialogue_npc_id] = Global.companion_affection.get(dialogue_npc_id, 0) + 3
-			return
+	# Handle special quick-reply actions
+	if text == "赠送礼物" or text.begins_with("赠送礼物"):
+		_try_give_gift()
+		return
+	if text == "攻击":
+		_add_dialogue_entry("系统", "【战斗开始！】")
+		_close_dialogue()
+		Global.current_enemy = _get_random_enemy()
+		Global.player_data = player
+		Global.explore_steps = current_steps
+		SceneManager.switch_to(SceneManager.SCENE_BATTLE, {"player_data": player})
+		return
+	if text == "逃遁" or text == "离开":
+		_add_dialogue_entry("系统", "你转身离开。")
+		_close_dialogue()
+		return
+	if text == "购买" or text == "出售" or text == "赌石":
+		_add_dialogue_entry("系统", "【进入交易……】")
+		_close_dialogue()
+		Global.player_data = player
+		Global.explore_steps = current_steps
+		SceneManager.switch_to(SceneManager.SCENE_SHOP, {"player_data": player})
+		return
+	if text == "切磋":
+		_add_dialogue_entry("系统", "【你们切磋了一番，点到为止。】")
+		dialogue_history.append({"role": "system", "content": "你们切磋了一番，点到为止。对方对你多了几分敬意。"})
+		if Global.companion_affection.has(dialogue_npc_id):
+			Global.companion_affection[dialogue_npc_id] = Global.companion_affection.get(dialogue_npc_id, 0) + 3
+		return
 
-		dialogue_round += 1
-		if dialogue_round >= 8:
-			_add_dialogue_entry("系统", "【%s似乎已经说了很久，该告别了。】" % _npc_display_name())
-			await get_tree().create_timer(1.5).timeout
-			_close_dialogue()
-			return
+	dialogue_round += 1
+	if dialogue_round >= 8:
+		_add_dialogue_entry("系统", "【%s似乎已经说了很久，该告别了。】" % _npc_display_name())
+		await get_tree().create_timer(1.5).timeout
+		_close_dialogue()
+		return
 
-		_add_dialogue_entry("你", text)
-		dialogue_history.append({"role": "user", "content": text})
+	_add_dialogue_entry("你", text)
+	dialogue_history.append({"role": "user", "content": text})
 
-		var intent = IntentParser.extract_intent(text)
-		if intent != "conversation":
-			_handle_dialogue_intent(intent)
-			return
+	var intent = IntentParser.extract_intent(text)
+	if intent != "conversation":
+		_handle_dialogue_intent(intent)
+		return
 
-		var prompt = AIPrompts.get_npc_prompt(dialogue_npc_id)
-		var context = ""
-		for entry in dialogue_history:
-			context += entry["role"] + "：" + entry["content"] + "
+	var prompt = AIPrompts.get_npc_prompt(dialogue_npc_id)
+	var context = ""
+	for entry in dialogue_history:
+		context += entry["role"] + "：" + entry["content"] + "
 "
 		LLMClient.chat(prompt, context + "
-请自然地回复上面的话。", _on_dialogue_ai_response.bind("reply"), "npc_" + dialogue_npc_id)
+请自然地回复上面的话。", _on_dialogue_ai_response.bind("reply"), "npc_" + dialogue_npc_id)"
 func _on_dialogue_ai_response(ai_text: String, success: bool, context: String):
 	if not dialogue_active:
 		return
@@ -2118,17 +2110,17 @@ func _on_dialogue_ai_response(ai_text: String, success: bool, context: String):
 			"surrender":
 				_add_dialogue_entry("系统", "【%s向你低头认输。】" % name)
 
-	func _on_suggested_replies_received(ai_text: String, success: bool, _context: String):
-		if not dialogue_active:
-			return
-		if not success:
-			var defaults = ["继续聊聊", "换个话题", "告辞", ""]
-			for i in range(4):
-				dialogue_reply_btns[i].text = defaults[i]
-				dialogue_reply_btns[i].disabled = (defaults[i] == "")
-			return
+func _on_suggested_replies_received(ai_text: String, success: bool, _context: String):
+	if not dialogue_active:
+		return
+	if not success:
+		var defaults = ["继续聊聊", "换个话题", "告辞", ""]
+		for i in range(4):
+			dialogue_reply_btns[i].text = defaults[i]
+			dialogue_reply_btns[i].disabled = (defaults[i] == "")
+		return
 
-		var lines_arr = ai_text.split("
+	var lines_arr = ai_text.split("
 ")
 		var replies = []
 		for line in lines_arr:
@@ -2162,52 +2154,52 @@ func _handle_dialogue_intent(intent: String):
 		"flee", "leave":
 			_close_dialogue()
 
-	func _get_dynamic_reply_labels(npc_id: String) -> Array:
-		# High affection companion
-		if Global.has_companion(npc_id):
-			var aff = Global.companion_affection.get(npc_id, 0)
-			if aff >= 50:
-				return ["切磋", "闲聊", "赠送礼物（消耗物品）", "离开"]
-			else:
-				return ["闲聊", "询问能力", "离开", ""]
-		# NPC type-based rules
-		match npc_id:
-			"贾富":
-				return ["购买", "出售", "赌石", "离开"]
-			"铁若男", "铁血冷":
-				return ["询问线索", "表明身份", "威胁", "离开"]
-			"古月一代", "灰骨才子":
-				return ["询问线索", "表明身份", "威胁", "离开"]
-			_:
-				var monster_ids = ["电狼", "雪狼", "石甲虫", "劫修", "正道追兵", "魔道灭口者", "北原劫修"]
-				if npc_id in monster_ids:
-					return ["攻击", "逃遁", "", ""]
-				return ["友善交流", "询问", "离开", ""]
-	func _try_give_gift():
-		if Global.inventory.size() == 0:
-			_add_dialogue_entry("系统", "【你身上没有任何可以赠送的物品。】")
-			return
-		var gift = Global.inventory[randi() % Global.inventory.size()]
-		Global.remove_item(gift.item_name, 1)
-		_add_dialogue_entry("系统", "【你送出了%s。】" % gift.item_name)
-		if Global.companion_affection.has(dialogue_npc_id):
-			Global.companion_affection[dialogue_npc_id] = Global.companion_affection.get(dialogue_npc_id, 0) + 5
-			_add_dialogue_entry("系统", "【%s对你的好感上升了。】" % dialogue_npc_id)
+func _get_dynamic_reply_labels(npc_id: String) -> Array:
+	# High affection companion
+	if Global.has_companion(npc_id):
+		var aff = Global.companion_affection.get(npc_id, 0)
+		if aff >= 50:
+			return ["切磋", "闲聊", "赠送礼物（消耗物品）", "离开"]
 		else:
-			Global.companion_affection[dialogue_npc_id] = 5
+			return ["闲聊", "询问能力", "离开", ""]
+	# NPC type-based rules
+	match npc_id:
+		"贾富":
+			return ["购买", "出售", "赌石", "离开"]
+		"铁若男", "铁血冷":
+			return ["询问线索", "表明身份", "威胁", "离开"]
+		"古月一代", "灰骨才子":
+			return ["询问线索", "表明身份", "威胁", "离开"]
+		_:
+			var monster_ids = ["电狼", "雪狼", "石甲虫", "劫修", "正道追兵", "魔道灭口者", "北原劫修"]
+			if npc_id in monster_ids:
+				return ["攻击", "逃遁", "", ""]
+			return ["友善交流", "询问", "离开", ""]
+func _try_give_gift():
+	if Global.inventory.size() == 0:
+		_add_dialogue_entry("系统", "【你身上没有任何可以赠送的物品。】")
+		return
+	var gift = Global.inventory[randi() % Global.inventory.size()]
+	Global.remove_item(gift.item_name, 1)
+	_add_dialogue_entry("系统", "【你送出了%s。】" % gift.item_name)
+	if Global.companion_affection.has(dialogue_npc_id):
+		Global.companion_affection[dialogue_npc_id] = Global.companion_affection.get(dialogue_npc_id, 0) + 5
+		_add_dialogue_entry("系统", "【%s对你的好感上升了。】" % dialogue_npc_id)
+	else:
+		Global.companion_affection[dialogue_npc_id] = 5
 
-	func _build_system_prompt(npc_id: String) -> String:
-		var base = AIPrompts.get_npc_prompt(npc_id)
-		# Memory anchors to prevent character drift
-		var anchors = []
-		anchors.append("【你是谁】你是" + npc_id + "，不要遗忘自己的身份和性格。")
-		if Global.has_companion(npc_id):
-			var aff = Global.companion_affection.get(npc_id, 0)
-			var rel = "友好" if aff >= 50 else ("中立" if aff >= 0 else "冷淡")
-			anchors.append("【你们的关系】" + rel + "，好感度" + str(aff))
-		anchors.append("【当前场景】蛊世界" + Global.current_region + "，第" + str(Global.world_day) + "天")
-		if Global.player_data:
-			anchors.append("【对方身份】" + str(Global.player_data.rank) + "转蛊师" + (Global.player_data.affinity if Global.player_data.affinity != "" else "无") + "流派")
+func _build_system_prompt(npc_id: String) -> String:
+	var base = AIPrompts.get_npc_prompt(npc_id)
+	# Memory anchors to prevent character drift
+	var anchors = []
+	anchors.append("【你是谁】你是" + npc_id + "，不要遗忘自己的身份和性格。")
+	if Global.has_companion(npc_id):
+		var aff = Global.companion_affection.get(npc_id, 0)
+		var rel = "友好" if aff >= 50 else ("中立" if aff >= 0 else "冷淡")
+		anchors.append("【你们的关系】" + rel + "，好感度" + str(aff))
+	anchors.append("【当前场景】蛊世界" + Global.current_region + "，第" + str(Global.world_day) + "天")
+	if Global.player_data:
+		anchors.append("【对方身份】" + str(Global.player_data.rank) + "转蛊师" + (Global.player_data.affinity if Global.player_data.affinity != "" else "无") + "流派")
 		base += "
 
 " + "
@@ -2270,23 +2262,23 @@ func _skip_typewriter():
 
 	var _dialogue_entry_count: int = 0
 
-	func _add_dialogue_entry(speaker: String, text: String):
-		_dialogue_entry_count += 1
-		if _dialogue_entry_count > 20:
-			_rebuild_dialogue_log()
-			_dialogue_entry_count = 0
-			return
+func _add_dialogue_entry(speaker: String, text: String):
+	_dialogue_entry_count += 1
+	if _dialogue_entry_count > 20:
+		_rebuild_dialogue_log()
+		_dialogue_entry_count = 0
+		return
 
-		# Truncate history when exceeding 100 entries: keep first 3 + last 20
-		if dialogue_history.size() > 100:
-			var head = dialogue_history.slice(0, 3)
-			var tail = dialogue_history.slice(dialogue_history.size() - 20, dialogue_history.size())
-			dialogue_history = head + tail
-			_rebuild_dialogue_log()
-			_dialogue_entry_count = 0
+	# Truncate history when exceeding 100 entries: keep first 3 + last 20
+	if dialogue_history.size() > 100:
+		var head = dialogue_history.slice(0, 3)
+		var tail = dialogue_history.slice(dialogue_history.size() - 20, dialogue_history.size())
+		dialogue_history = head + tail
+		_rebuild_dialogue_log()
+		_dialogue_entry_count = 0
 
-		if speaker == "系统":
-			dialogue_log.append_text("[color=gray]%s[/color]
+	if speaker == "系统":
+		dialogue_log.append_text("[color=gray]%s[/color]
 " % text)
 		elif speaker == "你":
 			dialogue_log.append_text("[right][color=#66aaff][b]你[/b]：%s[/color][/right]
@@ -2295,13 +2287,13 @@ func _skip_typewriter():
 			dialogue_log.append_text("[color=#ffcc66][b]%s[/b]：%s[/color]
 " % [speaker, text])
 
-	func _rebuild_dialogue_log():
-		dialogue_log.clear()
-		for entry in dialogue_history:
-			var role = entry.get("role", "")
-			var content = entry.get("content", "")
-			if role == "user":
-				dialogue_log.append_text("[right][color=#66aaff][b]你[/b]：%s[/color][/right]
+func _rebuild_dialogue_log():
+	dialogue_log.clear()
+	for entry in dialogue_history:
+		var role = entry.get("role", "")
+		var content = entry.get("content", "")
+		if role == "user":
+			dialogue_log.append_text("[right][color=#66aaff][b]你[/b]：%s[/color][/right]
 " % content)
 			elif role == "assistant":
 				dialogue_log.append_text("[color=#ffcc66][b]%s[/b]：%s[/color]
@@ -2310,10 +2302,10 @@ func _skip_typewriter():
 				dialogue_log.append_text("[color=gray]%s[/color]
 " % content)
 
-	func _npc_display_name() -> String:
-		var name = dialogue_npc_id
-		if Global.npc_database.has(dialogue_npc_id):
-			name = Global.npc_database[dialogue_npc_id].get("npc_name", dialogue_npc_id)
-		return name
+func _npc_display_name() -> String:
+	var name = dialogue_npc_id
+	if Global.npc_database.has(dialogue_npc_id):
+		name = Global.npc_database[dialogue_npc_id].get("npc_name", dialogue_npc_id)
+	return name
 func _add_log(text: String):
 	event_log.append_text(text + "\n")

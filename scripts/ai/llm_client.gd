@@ -1,10 +1,14 @@
 extends Node
 
+# LLMClient Autoload — 管理 LLM 对话请求
+# 注意: 此脚本是 autoload，不要添加 class_name
+
 const BASE_URL = "http://127.0.0.1:8080/v1/chat/completions"
 const HEALTH_URL = "http://127.0.0.1:8080/health"
 const TIMEOUT_SECONDS: float = 5.0
 const MAX_TOKENS: int = 256
 const DEFAULT_TEMPERATURE: float = 0.8
+
 const SPEED_MODES: Dictionary = {
 	"fast": {"temperature": 0.6, "max_tokens": 100},
 	"standard": {"temperature": 0.7, "max_tokens": 150},
@@ -14,389 +18,401 @@ const HEALTH_CHECK_INTERVAL: float = 60.0
 
 var server_available: bool = false
 var is_processing: bool = false
-var pending_requests: Array = []
-var last_check_time: float = 0.0
-var cached_responses: Dictionary = {}
-var http_node: HTTPRequest
+var pending_requests: int = 0
+var dialogue_history: Dictionary = {}
+var last_health_check: float = 0.0
 
-signal ai_response_received(original_context: String, ai_text: String)
-signal server_status_changed(available: bool)
+signal chat_response_received(npc_id: String, response: String)
+signal chat_stream_token(npc_id: String, token: String)
+signal chat_stream_done(npc_id: String, full_text: String, success: bool)
+signal suggested_replies_ready(replies: Array)
+signal battle_flavor_ready(text: String)
 
 func _ready():
-	http_node = HTTPRequest.new()
-	add_child(http_node)
-	_populate_cache()
-	check_server_availability()
+	_check_server()
 
 func _process(_delta: float):
-	if Time.get_ticks_msec() / 1000.0 - last_check_time > HEALTH_CHECK_INTERVAL:
-		if not is_processing:
-			check_server_availability()
+	var now = Time.get_ticks_msec() / 1000.0
+	if now - last_health_check > HEALTH_CHECK_INTERVAL:
+		last_health_check = now
+		_check_server()
+		_process_queue()
 
-func check_server_availability():
-	var prev = server_available
-	var req = HTTPRequest.new()
-	add_child(req)
-	req.request_completed.connect(func(_result, code, _headers, _body):
-		server_available = (code >= 200 and code < 500)
-		if server_available != prev:
-			emit_signal("server_status_changed", server_available)
-		req.queue_free()
-	)
-	var err = req.request(HEALTH_URL)
-	if err != OK:
-		server_available = false
-		if server_available != prev:
-			emit_signal("server_status_changed", server_available)
-		req.queue_free()
-	last_check_time = Time.get_ticks_msec() / 1000.0
-
-func is_server_ready() -> bool:
-	return server_available
-
-func chat(system_prompt: String, user_message: String, callback: Callable, context: String = ""):
-	# 1. Check AICache first
-	var cached = AICache.get_cached(system_prompt, user_message)
-	if cached != "":
-		callback.call(cached, true, context)
-		return
-
-	if is_processing:
-		pending_requests.append({
-			"system": system_prompt,
-			"user": user_message,
-			"callback": callback,
-			"context": context
-		})
-		return
-
-	# 2. Check if AIService reports disconnected
-	if not AIService.is_ai_available():
-		callback.call(get_cached_response(context), false, context)
-		_process_next_request()
-		return
-
-	# 3. Retry protection
-	if not AIAudit.track_retry(context):
-		callback.call(get_cached_response(context), false, context)
-		_process_next_request()
-		return
-
-	_send_request(system_prompt, user_message, callback, context)
-
-func chat_with_npc(npc_id: String, user_message: String, context: Dictionary, callback: Callable):
-	var prompt = AIPrompts.get_npc_prompt(npc_id)
-	if context.has("player_rank"):
-		prompt += "\n当前说话的是一位%d转蛊师。" % context["player_rank"]
-	if context.has("extra"):
-		prompt += "\n" + context["extra"]
-	# Inject memory context
-	prompt = AIMemory.inject_memory_context(npc_id, prompt)
-	chat(prompt, user_message, callback, "npc_" + npc_id)
-
-func chat_monster_action(monster_id: String, hp_ratio: float, callback: Callable):
-	var prompt = AIPrompts.MONSTER_PROMPTS.get(monster_id, "你是一个%s，不会说话。只能输出动作描述。10字以内。用【】括起来。" % monster_id)
-	var status_text = ""
-	if hp_ratio > 0.7:
-		status_text = "体力充沛，气势汹汹。"
-	elif hp_ratio > 0.3:
-		status_text = "受伤但仍在战斗。"
+func _check_server():
+	if AIService:
+		server_available = AIService.is_ai_available()
 	else:
-		status_text = "重伤，开始胆怯。"
-	chat(prompt + "\n当前状态：" + status_text, "（描述你此刻的动作）", callback, "monster_action")
+		server_available = false
 
-var is_busy: bool = false
-var response_start_time: float = 0.0
+func _get_speed_options() -> Dictionary:
+	return SPEED_MODES.get(Global.ai_speed_mode, SPEED_MODES["standard"])
 
-func chat_stream(system_prompt: String, user_message: String, on_token: Callable, on_done: Callable, context: String = ""):
-	var cached = AICache.get_cached(system_prompt, user_message)
-	if cached != "":
-		var chars = cached.split("")
-		for ch in chars:
-			if ch != "":
-				on_token.call(ch)
-		on_done.call(cached, true, context)
+func get_dialogue_history(npc_id: String) -> Array:
+	if not dialogue_history.has(npc_id):
+		dialogue_history[npc_id] = []
+	return dialogue_history[npc_id]
+
+func clear_dialogue_history(npc_id: String):
+	if dialogue_history.has(npc_id):
+		dialogue_history[npc_id].clear()
+
+# ============================================================
+# NPC 对话
+# ============================================================
+
+func chat_with_npc(npc_id: String, player_text: String, callback: Callable = func(_t, _ok): pass):
+	if is_processing:
+		callback.call("（正在思考中，请稍候……）", false)
 		return
 
-	if not AIService.is_ai_available():
-		var fallback = get_cached_response(context)
-		for ch in fallback.split(""):
-			if ch != "":
-				on_token.call(ch)
-		on_done.call(fallback, false, context)
+	# 输入过滤
+	var filter_result = ContentFilter.sanitize_input(player_text, npc_id)
+	if filter_result.blocked:
+		callback.call(filter_result.text, false)
 		return
 
-	is_busy = true
-	response_start_time = Time.get_ticks_msec() / 1000.0
+	var safe_text = filter_result.text
 
-	var body = JSON.stringify({
-		"messages": [
-			{"role": "system", "content": system_prompt},
-			{"role": "user", "content": user_message}
-		],
-		"temperature": _get_temperature(),
-		"max_tokens": _get_max_tokens(),
-		"stop": ["\n\n", "玩家：", "玩家:", "NPC：", "系统："],
-		"stream": false
-	})
-
-	var headers = [
-		"Content-Type: application/json; charset=utf-8",
-		"Accept: application/json; charset=utf-8"
-	]
-
-	var req = HTTPRequest.new()
-	add_child(req)
-
-	var timed_out = false
-	var timer = get_tree().create_timer(TIMEOUT_SECONDS)
-	timer.timeout.connect(func():
-		if not timed_out:
-			timed_out = true
-			req.cancel_request()
-			req.queue_free()
-			is_busy = false
-			var fallback = get_cached_response(context)
-			for ch in fallback.split(""):
-				if ch != "":
-					on_token.call(ch)
-			on_done.call(fallback, false, context)
-	)
-
-	req.request_completed.connect(func(_result, code, _headers, body_bytes):
-		if timed_out:
-			return
-		timed_out = true
-		is_busy = false
-		timer.timeout.disconnect(func(): pass)
-		req.queue_free()
-
-		if code == 200:
-			var resp_body = body_bytes.get_string_from_utf8()
-			var text = _extract_text(resp_body)
-			if text != "":
-				server_available = true
-				AICache.set_cache(system_prompt, user_message, text)
-				var chars = text.split("")
-				for ch in chars:
-					if ch != "":
-						on_token.call(ch)
-				on_done.call(text, true, context)
-			else:
-				var fallback = "（对方沉默不语）"
-				for ch in fallback.split(""):
-					if ch != "":
-						on_token.call(ch)
-				on_done.call(fallback, false, context)
-		else:
-			server_available = false
-			var fallback = get_cached_response(context)
-			for ch in fallback.split(""):
-				if ch != "":
-					on_token.call(ch)
-			on_done.call(fallback, false, context)
-	)
-
-	var err = req.request(BASE_URL, headers, HTTPClient.METHOD_POST, body)
-	if err != OK:
-		if not timed_out:
-			timed_out = true
-			is_busy = false
-			req.queue_free()
-			var fallback = get_cached_response(context)
-			for ch in fallback.split(""):
-				if ch != "":
-					on_token.call(ch)
-			on_done.call(fallback, false, context)
-
-func get_response_elapsed() -> float:
-	if is_busy:
-		return Time.get_ticks_msec() / 1000.0 - response_start_time
-	return -1.0
-
-func queue_chat(system_prompt: String, user_message: String, callback: Callable, context: String = ""):
-	pending_requests.append({
-		"system": system_prompt,
-		"user": user_message,
-		"callback": callback,
-		"context": context
-	})
-
-func _send_request(system_prompt: String, user_message: String, callback: Callable, context: String):
-	is_processing = true
-	var body = JSON.stringify({
-		"messages": [
-			{"role": "system", "content": system_prompt},
-			{"role": "user", "content": user_message}
-		],
-		"temperature": _get_temperature(),
-		"max_tokens": _get_max_tokens(),
-		"stop": ["\n\n", "玩家：", "玩家:", "NPC：", "系统："],
-		"stream": false
-	})
-	var headers = [
-		"Content-Type: application/json; charset=utf-8",
-		"Accept: application/json; charset=utf-8"
-	]
-	var req = HTTPRequest.new()
-	add_child(req)
-
-	var timed_out = false
-	var timer = get_tree().create_timer(TIMEOUT_SECONDS)
-	timer.timeout.connect(func():
-		if not timed_out:
-			timed_out = true
-			req.cancel_request()
-			req.queue_free()
-			var fallback = get_cached_response(context)
-			callback.call(fallback, false, context)
-			emit_signal("ai_response_received", context, fallback)
-			is_processing = false
-			_process_next_request()
-	)
-
-	req.request_completed.connect(func(_result, code, _headers, body_bytes):
-		if timed_out:
-			return
-		timed_out = true
-		timer.timeout.disconnect(func(): pass)
-		req.queue_free()
-
-		if code == 200:
-			AIAudit.reset_retry(context)
-			var resp_body = body_bytes.get_string_from_utf8()
-			var text = _extract_text(resp_body)
-			if text != "":
-				server_available = true
-				AICache.set_cache(system_prompt, user_message, text)
-				callback.call(text, true, context)
-				emit_signal("ai_response_received", context, text)
-			else:
-				var fallback = "（对方沉默不语）"
-				callback.call(fallback, false, context)
-				emit_signal("ai_response_received", context, fallback)
-		else:
-			server_available = false
-			var fallback = get_cached_response(context)
-			callback.call(fallback, false, context)
-			emit_signal("ai_response_received", context, fallback)
-
-		is_processing = false
-		_process_next_request()
-	)
-
-	var err = req.request(BASE_URL, headers, HTTPClient.METHOD_POST, body)
-	if err != OK:
-		if not timed_out:
-			timed_out = true
-			req.queue_free()
-			var fallback = get_cached_response(context)
-			callback.call(fallback, false, context)
-			emit_signal("ai_response_received", context, fallback)
-			is_processing = false
-			_process_next_request()
-
-func _process_next_request():
-	if pending_requests.size() > 0:
-		var next_req = pending_requests.pop_front()
-		chat(next_req["system"], next_req["user"], next_req["callback"], next_req["context"])
-
-func _extract_text(body: String) -> String:
-	var json = JSON.new()
-	if json.parse(body) == OK:
-		var data = json.get_data()
-		if data is Dictionary and data.has("choices"):
-			var choices = data["choices"]
-			if choices is Array and choices.size() > 0:
-				var first = choices[0]
-				if first is Dictionary and first.has("message"):
-					var msg = first["message"]
-					if msg is Dictionary and msg.has("content"):
-						return msg["content"].strip_edges()
-	return ""
-
-func get_cached_response(key: String) -> String:
-	if cached_responses.has(key):
-		return cached_responses[key]
-	if key.begins_with("npc_"):
-		var npc_id = key.replace("npc_", "")
+	# 检查 NPC 冷却
+	if ContentFilter.is_npc_on_cooldown(npc_id):
 		var name = npc_id
 		if Global.npc_database.has(npc_id):
 			name = Global.npc_database[npc_id].get("npc_name", npc_id)
-		return "（%s看着你，沉默不语。）" % name
-	return "（对方似乎不想说话。）"
+		callback.call("（%s背过身去，拒绝交谈。）" % name, false)
+		return
 
-func set_cached_response(key: String, text: String):
-	cached_responses[key] = text
+	# 构建提示词
+	var prompt = AIPrompts.NPC_PROMPTS.get(npc_id, AIPrompts.NPC_PROMPTS["default"])
+	var history = get_dialogue_history(npc_id)
 
-func _populate_cache():
-	cached_responses["greeting"] = "你打了个招呼。"
-	cached_responses["battle_flavor"] = ""
-	cached_responses["monster_action"] = ""
-	cached_responses["shop_greeting"] = "商队成员热情地招呼你。"
-	cached_responses["rest_greeting"] = "守卫点了点头。"
-	cached_responses["generic_fallback"] = "（对方没有回应。）"
+	# 构建 messages
+	var messages: Array = []
+	messages.append({"role": "system", "content": prompt})
 
-	cached_responses["电狼_crit"] = "电狼发出震耳欲聋的嚎叫！"
-	cached_responses["电狼_low_hp"] = "电狼踉跄后退，毛发上沾满血迹……"
-	cached_responses["电狼_victory"] = "电狼发出最后一声哀嚎，倒在地上。"
+	# 加入角色特质信息
+	var char_info = _get_npc_char_info(npc_id)
+	if char_info != "":
+		messages[0]["content"] += "\n" + char_info
 
-	cached_responses["劫修_crit"] = "劫修的眼中闪过疯狂的光芒！"
-	cached_responses["劫修_low_hp"] = "劫修捂住了伤口，神色慌乱。"
-	cached_responses["劫修_victory"] = "劫修跪倒在地，气息消散。"
+	for entry in history:
+		messages.append({"role": "user", "content": entry["user"]})
+		messages.append({"role": "assistant", "content": entry["ai"]})
 
-	cached_responses["雪狼_crit"] = "雪狼的冰蓝色眼眸燃烧着最后的野性！"
-	cached_responses["雪狼_low_hp"] = "雪狼的呼吸变得急促，冰霜之力在减弱……"
-	cached_responses["雪狼_victory"] = "雪狼倒在雪地中，冰息渐渐消散。"
+	messages.append({"role": "user", "content": safe_text})
 
-	cached_responses["石甲虫_crit"] = "石甲虫的甲壳裂开，发出尖锐的嘶鸣！"
-	cached_responses["石甲虫_low_hp"] = "石甲虫缩进破损的甲壳，瑟瑟发抖。"
-	cached_responses["石甲虫_victory"] = "石甲虫翻了个身，六条腿蜷缩不动了。"
+	var speed_opts = _get_speed_options()
+	var options = {
+		"temperature": speed_opts.get("temperature", DEFAULT_TEMPERATURE),
+		"max_tokens": speed_opts.get("max_tokens", MAX_TOKENS),
+		"stop": ["\n\n", "玩家：", "玩家:"],
+	}
 
-	cached_responses["正道追兵_crit"] = "正道追兵沉声道：'妖人，伏法吧！'"
-	cached_responses["正道追兵_low_hp"] = "追兵擦去嘴角血迹：'正道……不会放过你……'"
-	cached_responses["正道追兵_victory"] = "追兵倒地，手中令牌滑落在地。"
+	is_processing = true
+	pending_requests += 1
 
-	cached_responses["魔道灭口者_crit"] = "魔道蛊师的眼中闪过残忍的笑意！"
-	cached_responses["魔道灭口者_low_hp"] = "魔道蛊师低吼道：'想杀我？没那么容易……'"
-	cached_responses["魔道灭口者_victory"] = "魔道蛊师气绝身亡，至死仍紧握着蛊虫。"
+	if AIService and AIService.is_ai_available():
+		AIService.get_active_provider().chat(messages, func(response_text: String, success: bool):
+			is_processing = false
+			pending_requests -= 1
 
-func _get_temperature() -> float:
-	var mode = Global.ai_speed_mode if Global else "standard"
-	return SPEED_MODES.get(mode, {}).get("temperature", 0.7)
+			if success and response_text != "":
+				var filtered = ContentFilter.filter_output(response_text, npc_id)
+				var final_text = filtered.text
+				history.append({"user": safe_text, "ai": final_text})
+				if history.size() > 20:
+					history.pop_front()
+				callback.call(final_text, true)
+				emit_signal("chat_response_received", npc_id, final_text)
 
-func _get_max_tokens() -> int:
-	var mode = Global.ai_speed_mode if Global else "standard"
-	return SPEED_MODES.get(mode, {}).get("max_tokens", 150)
+				# 解析 AI 意图
+				var intent = IntentParser.extract_intent(final_text)
+				if intent in ["attack", "flee", "surrender"]:
+					AIAudit.log_violation(npc_id, "intent_" + intent, final_text.left(50))
+			else:
+				var fallback = AIPrompts.get_fallback_text("npc_" + npc_id)
+				callback.call(fallback, false)
+				emit_signal("chat_response_received", npc_id, fallback)
+		, options)
+	else:
+		# 离线模式
+		is_processing = false
+		pending_requests -= 1
+		var fallback = FallbackPresets.get_npc_reply(npc_id, _classify_input(safe_text))
+		history.append({"user": safe_text, "ai": fallback})
+		if history.size() > 20:
+			history.pop_front()
+		callback.call(fallback, false)
+		emit_signal("chat_response_received", npc_id, fallback)
 
-func kill_server() -> bool:
-	var req = HTTPRequest.new()
-	add_child(req)
-	var killed = false
-	req.request_completed.connect(func(_r, code, _h, _b):
-		killed = (code == 200)
-		req.queue_free()
-	)
-	var err = req.request("http://127.0.0.1:8080/shutdown", [], HTTPClient.METHOD_POST)
-	if err != OK:
-		req.queue_free()
-		var output = []
-		OS.execute("taskkill", ["/F", "/IM", "llama-server.exe"], output)
-		killed = true
-	server_available = false
-	emit_signal("server_status_changed", false)
-	return killed
+func chat_with_npc_stream(npc_id: String, player_text: String, on_token: Callable, on_done: Callable):
+	if is_processing:
+		on_done.call("（正在思考中，请稍候……）", false)
+		return
 
-func restart_server():
-	# Kill existing server
-	kill_server()
-	# Wait briefly then relaunch via batch file
-	var output = []
-	var bat_path = ProjectSettings.globalize_path("res://start_ai_server.bat")
-	OS.execute("cmd.exe", ["/c", "start", "/min", bat_path], output)
-	# Reset state
-	server_available = false
+	var filter_result = ContentFilter.sanitize_input(player_text, npc_id)
+	if filter_result.blocked:
+		on_done.call(filter_result.text, false)
+		return
+
+	var safe_text = filter_result.text
+
+	if ContentFilter.is_npc_on_cooldown(npc_id):
+		var name = npc_id
+		if Global.npc_database.has(npc_id):
+			name = Global.npc_database[npc_id].get("npc_name", npc_id)
+		on_done.call("（%s背过身去，拒绝交谈。）" % name, false)
+		return
+
+	var prompt = AIPrompts.NPC_PROMPTS.get(npc_id, AIPrompts.NPC_PROMPTS["default"])
+	var history = get_dialogue_history(npc_id)
+
+	var messages: Array = []
+	messages.append({"role": "system", "content": prompt})
+	var char_info = _get_npc_char_info(npc_id)
+	if char_info != "":
+		messages[0]["content"] += "\n" + char_info
+
+	for entry in history:
+		messages.append({"role": "user", "content": entry["user"]})
+		messages.append({"role": "assistant", "content": entry["ai"]})
+
+	messages.append({"role": "user", "content": safe_text})
+
+	var speed_opts = _get_speed_options()
+	var options = {
+		"temperature": speed_opts.get("temperature", DEFAULT_TEMPERATURE),
+		"max_tokens": speed_opts.get("max_tokens", MAX_TOKENS),
+		"stop": ["\n\n", "玩家：", "玩家:"],
+	}
+
+	is_processing = true
+
+	if AIService and AIService.is_ai_available():
+		AIService.get_active_provider().chat_stream(messages,
+			func(token: String):
+				on_token.call(token),
+			func(full_text: String, success: bool):
+				is_processing = false
+				if success and full_text != "":
+					var filtered = ContentFilter.filter_output(full_text, npc_id)
+					var final_text = filtered.text
+					history.append({"user": safe_text, "ai": final_text})
+					if history.size() > 20:
+						history.pop_front()
+					on_done.call(final_text, true)
+				else:
+					var fallback = AIPrompts.get_fallback_text("npc_" + npc_id)
+					on_done.call(fallback, false)
+			, options)
+	else:
+		is_processing = false
+		var fallback = FallbackPresets.get_npc_reply(npc_id, _classify_input(safe_text))
+		history.append({"user": safe_text, "ai": fallback})
+		if history.size() > 20:
+			history.pop_front()
+		on_done.call(fallback, false)
+
+func _get_npc_char_info(npc_id: String) -> String:
+	if not Global.npc_database.has(npc_id):
+		return ""
+	var data = Global.npc_database[npc_id]
+	var info = ""
+	if data.has("npc_title") and data["npc_title"] != "":
+		info += "称号：" + data["npc_title"] + "。"
+	if data.has("faction") and data["faction"] != "":
+		info += "所属势力：" + data["faction"] + "。"
+	if data.has("relationship"):
+		info += "与玩家的关系值：" + str(data["relationship"]) + "。"
+	return info
+
+# ============================================================
+# 怪物对话（战斗气氛文本）
+# ============================================================
+
+func chat_with_monster(monster_id: String, hp_ratio: float, callback: Callable = func(_t, _ok): pass):
+	var prompt = AIPrompts.NPC_PROMPTS.get(monster_id, AIPrompts.NPC_PROMPTS["default"])
+	var hp_text = "气血充盈" if hp_ratio > 0.8 else ("气血不足三成" if hp_ratio < 0.3 else "气血尚可")
+	prompt += "\n你当前的状态：" + hp_text + "。"
+
+	var messages: Array = [
+		{"role": "system", "content": prompt},
+		{"role": "user", "content": "描述一下你此刻的状态和下一步行动。"},
+	]
+
+	var options = {"temperature": 0.9, "max_tokens": 60}
+
+	if AIService and AIService.is_ai_available():
+		AIService.get_active_provider().chat(messages, func(text: String, success: bool):
+			if success and text != "":
+				callback.call(text, true)
+			else:
+				var fallback = _get_monster_fallback(monster_id, hp_ratio)
+				callback.call(fallback, false)
+		, options)
+	else:
+		var fallback = _get_monster_fallback(monster_id, hp_ratio)
+		callback.call(fallback, false)
+
+func _get_monster_fallback(monster_id: String, hp_ratio: float) -> String:
+	if hp_ratio > 0.8:
+		match monster_id:
+			"电狼": return "【低吼，电弧在獠牙间闪烁】"
+			"雪狼": return "【冰蓝色眼眸闪烁寒光，步步逼近】"
+			"石甲虫": return "【蜷身缩壳，发出沉闷的嘶嘶声】"
+			_: return "【蓄势待发，准备全力一击】"
+	elif hp_ratio < 0.3:
+		match monster_id:
+			"电狼": return "【夹着尾巴后退，电弧微弱】"
+			"雪狼": return "【喘息着，冰蓝色眼眸黯淡】"
+			"石甲虫": return "【嘶鸣，甲壳裂开】"
+			_: return "【气息微弱，摇摇欲坠】"
+	else:
+		match monster_id:
+			"电狼": return "【绕着你踱步，电弧噼啪作响】"
+			"雪狼": return "【低嗥着，寻找破绽】"
+			"石甲虫": return "【缓缓逼近，甲壳泛着暗光】"
+			_: return "【警惕地注视着你】"
+
+# ============================================================
+# 战斗气氛文本
+# ============================================================
+
+func generate_battle_flavor(event_type: String, enemy_name: String, extra: Dictionary, callback: Callable = func(_t): pass):
+	if not Global.ai_battle_flavor_enabled:
+		callback.call("")
+		return
+
+	if AIService and AIService.is_ai_available():
+		var prompt = AIPrompts.get_battle_flavor_prompt(enemy_name, event_type, extra)
+		var messages = [{"role": "user", "content": prompt}]
+		var options = {"temperature": 0.9, "max_tokens": 80}
+		AIService.get_active_provider().chat(messages, func(text: String, success: bool):
+			if success and text != "":
+				callback.call(text)
+			else:
+				callback.call(FallbackPresets.get_battle_flavor(event_type, enemy_name))
+		, options)
+	else:
+		callback.call(FallbackPresets.get_battle_flavor(event_type, enemy_name))
+
+# ============================================================
+# 建议回复
+# ============================================================
+
+func generate_suggested_replies(npc_id: String, callback: Callable = func(_a): pass):
+	var history = get_dialogue_history(npc_id)
+
+	if AIService and AIService.is_ai_available():
+		var prompt = AIPrompts.get_suggested_replies_prompt(npc_id, history)
+		var messages = [
+			{"role": "user", "content": prompt},
+		]
+		var options = {"temperature": 0.8, "max_tokens": 80}
+		AIService.get_active_provider().chat(messages, func(text: String, success: bool):
+			if success and text != "":
+				var lines = text.split("\n")
+				var replies = []
+				for line in lines:
+					var clean = line.strip_edges()
+					# Remove numbering
+					while clean.length() > 0 and (clean[0].is_valid_int() or clean.begins_with(".") or clean.begins_with("、") or clean.begins_with("-") or clean.begins_with("*")):
+						clean = clean.substr(1).strip_edges()
+					if clean.length() > 0 and clean.length() <= 20:
+						replies.append(clean)
+				if replies.size() >= 2:
+					callback.call(replies.slice(0, 3))
+					return
+			# Fallback
+			var quick_templates = AIPrompts.get_quick_reply_templates(npc_id)
+			quick_templates.shuffle()
+			callback.call(quick_templates.slice(0, 3))
+		, options)
+	else:
+		var quick_templates = AIPrompts.get_quick_reply_templates(npc_id)
+		quick_templates.shuffle()
+		callback.call(quick_templates.slice(0, 3))
+
+# ============================================================
+# 意图分析
+# ============================================================
+
+func analyze_intent(text: String) -> String:
+	return IntentParser.extract_intent(text)
+
+func filter_ai_response(text: String, npc_id: String = "") -> Dictionary:
+	return ContentFilter.filter_output(text, npc_id)
+
+# ============================================================
+# 通用对话（供 explore_manager 等调用）
+# ============================================================
+
+var _response_start_time: float = 0.0
+
+var is_busy:
+	get: return is_processing
+
+func get_response_elapsed() -> float:
+	if _response_start_time > 0:
+		return (Time.get_ticks_msec() / 1000.0) - _response_start_time
+	return 0.0
+
+func chat(system_prompt: String, user_text: String, callback: Callable, context_id: String = ""):
+	if not AIService or not AIService.is_ai_available():
+		callback.call("", false, context_id)
+		return
+	var messages: Array = [
+		{"role": "system", "content": system_prompt},
+		{"role": "user", "content": user_text},
+	]
+	is_processing = true
+	_response_start_time = Time.get_ticks_msec() / 1000.0
+	var speed_opts = _get_speed_options()
+	var options = {
+		"temperature": speed_opts.get("temperature", DEFAULT_TEMPERATURE),
+		"max_tokens": speed_opts.get("max_tokens", MAX_TOKENS),
+	}
+	AIService.get_active_provider().chat(messages, func(response_text: String, success: bool):
+		is_processing = false
+		_response_start_time = 0.0
+		callback.call(response_text, success, context_id)
+	, options)
+
+var _chat_queue: Array = []
+
+func queue_chat(system_prompt: String, user_text: String, callback: Callable, context_id: String = ""):
+	if is_processing:
+		_chat_queue.append({"system": system_prompt, "user": user_text, "callback": callback, "context_id": context_id})
+	else:
+		chat(system_prompt, user_text, callback, context_id)
+
+func _process_queue():
+	if _chat_queue.size() > 0 and not is_processing:
+		var item = _chat_queue.pop_front()
+		chat(item["system"], item["user"], item["callback"], item["context_id"])
+
+
+# ============================================================
+# 工具方法
+# ============================================================
+
+func _classify_input(text: String) -> String:
+	if text == "" or text.length() < 3:
+		return "generic"
+	if "打" in text or "杀" in text or "死" in text:
+		return "hostile"
+	if "买" in text or "卖" in text or "价钱" in text or "交易" in text:
+		return "trade"
+	if "谢" in text or "好" in text or "朋友" in text or "一起" in text:
+		return "friendly"
+	return "generic"
+
+func is_ai_available() -> bool:
+	if not Global.ai_enabled:
+		return false
+	if AIService:
+		return AIService.is_ai_available()
+	return false
+
+func force_stop():
 	is_processing = false
-	pending_requests.clear()
-	cached_responses.clear()
-	_populate_cache()
+	pending_requests = 0

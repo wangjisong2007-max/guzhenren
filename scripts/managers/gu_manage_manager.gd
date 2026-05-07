@@ -314,9 +314,9 @@ func _on_destiny_awaken():
 		$CautionLabel.text = "角色数据异常，无法觉醒本命蛊。"
 		return
 	if player.rank == 1 and player.rank_stage == 3:
-		pass
+		# destiny gu awakening handled below
 	elif player.rank >= 2:
-		pass
+		# destiny gu awakening handled below
 	else:
 		$CautionLabel.text = "需要达到一转巅峰（初阶→中阶→高阶→巅峰）才能觉醒本命蛊。"
 		return

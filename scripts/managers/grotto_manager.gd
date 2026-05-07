@@ -234,7 +234,7 @@ func _apply_mini_event(evt: Dictionary):
 		AIMemory.add_event_memory("grotto", evt["desc"], 3.0)
 
 func _add_grotto_log(text: String):
-	pass
+	return
 
 func get_facility_info(facility_id: String) -> Dictionary:
 	var level = facilities.get(facility_id, 0)

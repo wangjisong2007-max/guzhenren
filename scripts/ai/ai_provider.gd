@@ -16,12 +16,12 @@ func _init(p_id: String = "base", p_name: String = "base", url: String = "", key
 	model_name = model
 
 func chat(messages: Array, callback: Callable, options: Dictionary = {}):
-	pass
+	return
 
 func chat_stream(messages: Array, on_token: Callable, on_done: Callable, options: Dictionary = {}):
-	pass
+	return
 
-func health_check(callback: Callable = func(_ok): pass):
+func health_check(callback: Callable = func(_ok): return):
 	callback.call(false)
 
 func is_available() -> bool:
@@ -96,7 +96,7 @@ class LocalLlamaProvider extends AIProvider:
 					on_token.call(ch)
 			on_done.call(fallback, false))
 
-	func health_check(callback: Callable = func(_ok): pass):
+	func health_check(callback: Callable = func(_ok): return):
 		_http_get("http://127.0.0.1:8080/health", [], func(code, _resp):
 			is_connected = (code == 200)
 			callback.call(is_connected))
@@ -160,7 +160,7 @@ class OpenAICompatibleProvider extends AIProvider:
 				on_done.call("", false)
 		, options)
 
-	func health_check(callback: Callable = func(_ok): pass):
+	func health_check(callback: Callable = func(_ok): return):
 		if api_key == "" or base_url == "":
 			is_connected = false
 			callback.call(false)
@@ -251,7 +251,7 @@ class ClaudeProvider extends AIProvider:
 	func is_available() -> bool:
 		return api_key != "" and base_url != ""
 
-	func health_check(callback: Callable = func(_ok): pass):
+	func health_check(callback: Callable = func(_ok): return):
 		if api_key == "":
 			is_connected = false
 			callback.call(false)
@@ -300,7 +300,7 @@ class OllamaProvider extends AIProvider:
 							return
 			callback.call("", false))
 
-	func health_check(callback: Callable = func(_ok): pass):
+	func health_check(callback: Callable = func(_ok): return):
 		_http_get(base_url.replace("/api/chat", "/api/tags"), [], func(code, _resp):
 			is_connected = (code == 200)
 			callback.call(is_connected))

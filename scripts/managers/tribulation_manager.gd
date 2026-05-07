@@ -40,7 +40,7 @@ func start_tribulation() -> Dictionary:
 
 	# 消耗升仙三宝
 	for item_name in TRIBULATION_REQUIREMENTS["ascension_items"]:
-		Global.remove_item(item_name)
+		Global.remove_item(item_name, 1)
 
 	current_phase = Phase.THUNDER_TRIBULATION
 	thunder_wave = 0
@@ -293,13 +293,6 @@ func _has_item(item_name: String) -> bool:
 			return item.quantity >= 1
 	return false
 
-func Global.remove_item(item_name: String):
-	for item in Global.inventory:
-		if item.item_name == item_name:
-			item.quantity -= 1
-			if item.quantity <= 0:
-				Global.inventory.erase(item)
-			return
 
 func serialize() -> Dictionary:
 	return {

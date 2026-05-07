@@ -132,7 +132,7 @@ func force_enable_ai():
 func is_ai_available() -> bool:
 	if not ai_enabled:
 		return false
-	if active_provider is FallbackProvider:
+	if active_provider is AIProvider.FallbackProvider:
 		return false
 	return active_provider != null and active_provider.is_available() and is_connected
 

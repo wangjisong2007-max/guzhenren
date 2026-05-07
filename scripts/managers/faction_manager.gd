@@ -243,10 +243,9 @@ func resolve_event(event_index: int, choice: String):
 		"diplomacy_crisis":
 			if choice == "negotiate":
 				Global.change_reputation("散修", 5)
-			else:
-				pass
+				# no action needed
 		"war_preparation":
-			pass
+			# no action needed
 
 func has_resource(resource_name: String, amount: int) -> bool:
 	if resource_name == "元石":
@@ -271,12 +270,6 @@ func consume_resource(resource_name: String, amount: int):
 	else:
 		Global.remove_item(resource_name, amount)
 
-func Global.count_material(item_name: String) -> int:
-	var count = 0
-	for item in Global.inventory:
-		if item.item_name == item_name:
-			count += item.quantity
-	return count
 
 func get_buildings_summary() -> String:
 	if not Global.faction_built:
